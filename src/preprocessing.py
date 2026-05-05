@@ -5,13 +5,18 @@ import string
 from typing import Iterable
 
 import pandas as pd
-from nltk.corpus import stopwords
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 LABEL_MAP = {"ham": 0, "spam": 1}
 
 
 def get_stop_words(extra_stop_words: Iterable[str] | None = None) -> set[str]:
-    words = set(stopwords.words("english"))
+    try:
+        from nltk.corpus import stopwords  # Imported lazily to keep inference runtime flexible.
+
+        words = set(stopwords.words("english"))
+    except Exception:
+        words = set(ENGLISH_STOP_WORDS)
     if extra_stop_words:
         words.update(extra_stop_words)
     return words
@@ -34,4 +39,3 @@ def add_preprocessed_columns(df: pd.DataFrame, stop_words: set[str]) -> pd.DataF
     if out["label_num"].isnull().any():
         raise ValueError("Found unmapped labels while encoding label_num")
     return out
-

@@ -4,8 +4,6 @@ import json
 from pathlib import Path
 
 from flask import Flask, jsonify, request
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
-
 from src.inference import load_artifacts, predict_message
 from src.preprocessing import get_stop_words
 
@@ -26,10 +24,7 @@ def _load_runtime_bundle():
         if not MODEL_PATH.exists() or not VECTORIZER_PATH.exists():
             raise FileNotFoundError("Model artifacts are missing from artifacts/ directory.")
         _MODEL, _VECTORIZER = load_artifacts(str(MODEL_PATH), str(VECTORIZER_PATH))
-        try:
-            _STOP_WORDS = get_stop_words()
-        except LookupError:
-            _STOP_WORDS = set(ENGLISH_STOP_WORDS)
+        _STOP_WORDS = get_stop_words()
     return _MODEL, _VECTORIZER, _STOP_WORDS
 
 
@@ -69,4 +64,3 @@ def predict():
 @app.route("/api/predict", methods=["GET", "PUT", "PATCH", "DELETE"])
 def predict_method_not_allowed():
     return jsonify({"error": "method_not_allowed", "message": "Use POST /api/predict."}), 405
-
