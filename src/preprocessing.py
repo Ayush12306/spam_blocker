@@ -1,0 +1,37 @@
+from __future__ import annotations
+
+import re
+import string
+from typing import Iterable
+
+import pandas as pd
+from nltk.corpus import stopwords
+
+LABEL_MAP = {"ham": 0, "spam": 1}
+
+
+def get_stop_words(extra_stop_words: Iterable[str] | None = None) -> set[str]:
+    words = set(stopwords.words("english"))
+    if extra_stop_words:
+        words.update(extra_stop_words)
+    return words
+
+
+def clean_text(text: str, stop_words: set[str]) -> str:
+    lowered = text.lower()
+    no_punct = lowered.translate(str.maketrans("", "", string.punctuation))
+    no_digits = re.sub(r"\d+", "", no_punct)
+    normalized = re.sub(r"\s+", " ", no_digits).strip()
+    tokens = [token for token in normalized.split(" ") if token and token not in stop_words]
+    return " ".join(tokens)
+
+
+def add_preprocessed_columns(df: pd.DataFrame, stop_words: set[str]) -> pd.DataFrame:
+    out = df.copy()
+    out["length"] = out["message"].apply(len)
+    out["cleaned"] = out["message"].apply(lambda txt: clean_text(txt, stop_words))
+    out["label_num"] = out["label"].map(LABEL_MAP)
+    if out["label_num"].isnull().any():
+        raise ValueError("Found unmapped labels while encoding label_num")
+    return out
+

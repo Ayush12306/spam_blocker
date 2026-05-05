@@ -1,0 +1,38 @@
+[
+  {
+    "label": "spam",
+    "confidence": 67.36,
+    "spam_probability": 67.36,
+    "cleaned_text": "congratulations youve free iphone click claim"
+  },
+  {
+    "label": "ham",
+    "confidence": 71.98,
+    "spam_probability": 28.02,
+    "cleaned_text": "urgent account compromised verify details"
+  },
+  {
+    "label": "ham",
+    "confidence": 97.04,
+    "spam_probability": 2.96,
+    "cleaned_text": "hey still meeting today"
+  },
+  {
+    "label": "ham",
+    "confidence": 89.9,
+    "spam_probability": 10.1,
+    "cleaned_text": "send notes class"
+  },
+  {
+    "label": "ham",
+    "confidence": 53.81,
+    "spam_probability": 46.19,
+    "cleaned_text": "limitedtime offer selected users reply yes"
+  },
+  {
+    "label": "ham",
+    "confidence": 92.38,
+    "spam_probability": 7.62,
+    "cleaned_text": "otp share anyone"
+  }
+]

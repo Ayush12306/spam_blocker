@@ -1,0 +1,36 @@
+{
+  "data_validation": {
+    "row_count": 5572,
+    "column_count": 2,
+    "labels": [
+      "ham",
+      "spam"
+    ],
+    "null_counts": {
+      "label": 0,
+      "message": 0
+    }
+  },
+  "best_model": "Logistic Regression",
+  "model_results": [
+    {
+      "model": "Logistic Regression",
+      "accuracy": 0.9695067264573991,
+      "f1": 0.8712121212121212,
+      "roc_auc": 0.9865910764656023
+    },
+    {
+      "model": "Linear SVM",
+      "accuracy": 0.9847533632286996,
+      "f1": 0.9403508771929825,
+      "roc_auc": 0.9860561090499812
+    },
+    {
+      "model": "Naive Bayes",
+      "accuracy": 0.968609865470852,
+      "f1": 0.8669201520912547,
+      "roc_auc": 0.9824572373448941
+    }
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n         ham       0.97      1.00      0.98       966\n        spam       1.00      0.77      0.87       149\n\n    accuracy                           0.97      1115\n   macro avg       0.98      0.89      0.93      1115\nweighted avg       0.97      0.97      0.97      1115\n"
+}
