@@ -3,7 +3,6 @@
   "version": 2,
   "functions": {
     "api/**/*.py": {
-      "runtime": "python3.12",
       "excludeFiles": "{tests/**,notebooks/**,images/**,app.py,run_pipeline.py,spam_classifier_implementation_plan.md,artifacts/streamlit*.log,__pycache__/**,src/**/__pycache__/**}"
     }
   },
