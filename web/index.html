@@ -16,6 +16,7 @@
         --ok: #0f766e;
         --danger: #b91c1c;
         --border: #d7deea;
+        --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
       }
       * { box-sizing: border-box; }
       body {
@@ -33,7 +34,23 @@
         background: var(--panel);
         border: 1px solid var(--border);
         border-radius: 8px;
-        padding: 20px;
+        padding: 22px;
+        box-shadow: var(--shadow);
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+      }
+      .badge {
+        border: 1px solid #c9d8ff;
+        background: #eef3ff;
+        color: #1e40af;
+        font-size: 0.78rem;
+        padding: 4px 8px;
+        border-radius: 999px;
+        font-weight: 600;
       }
       h1 {
         font-size: 1.5rem;
@@ -42,6 +59,20 @@
       p {
         margin: 0 0 16px;
         color: var(--muted);
+      }
+      .examples {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 12px;
+      }
+      .example-chip {
+        background: #f2f5fb;
+        color: #334155;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 0.84rem;
       }
       textarea {
         width: 100%;
@@ -52,6 +83,11 @@
         padding: 12px;
         font-size: 0.98rem;
         line-height: 1.4;
+        outline: none;
+      }
+      textarea:focus {
+        border-color: #8fb0ff;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
       }
       .row {
         display: flex;
@@ -70,6 +106,10 @@
         color: #fff;
       }
       #classifyBtn:hover { background: var(--accent-hover); }
+      #classifyBtn:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+      }
       #clearBtn {
         background: #eef2f8;
         color: #253142;
@@ -81,6 +121,32 @@
         padding: 12px;
         display: none;
       }
+      .result-title {
+        margin: 0 0 10px;
+        font-size: 0.95rem;
+        color: var(--muted);
+      }
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .metric {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px;
+        background: #fbfcff;
+      }
+      .metric-label {
+        font-size: 0.76rem;
+        color: var(--muted);
+      }
+      .metric-value {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-top: 4px;
+      }
       .label-spam { color: var(--danger); font-weight: 600; }
       .label-ham { color: var(--ok); font-weight: 600; }
       .error {
@@ -90,6 +156,11 @@
         min-height: 1.2rem;
       }
       .loading { color: var(--muted); font-size: 0.92rem; margin-top: 10px; min-height: 1.2rem; }
+      .footer-note {
+        margin-top: 14px;
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
       code {
         display: block;
         margin-top: 8px;
@@ -103,8 +174,15 @@
   </head>
   <body>
     <main class="app">
-      <h1>Spam Classifier</h1>
+      <div class="topbar">
+        <h1>Spam Classifier</h1>
+        <span class="badge">ML Inference</span>
+      </div>
       <p>Paste SMS or email content to classify it as spam or ham.</p>
+      <div class="examples">
+        <button class="example-chip" data-example="Congratulations! You have won a free prize. Click now.">Spam-like Example</button>
+        <button class="example-chip" data-example="Hi, can we reschedule our meeting to tomorrow at 3 PM?">Ham-like Example</button>
+      </div>
       <textarea id="messageInput" placeholder="Enter SMS or email text..."></textarea>
       <div class="row">
         <button id="classifyBtn">Classify</button>
@@ -113,12 +191,14 @@
       <div class="loading" id="loading"></div>
       <div class="error" id="error"></div>
       <section id="result"></section>
+      <div class="footer-note">Model: TF-IDF + scikit-learn classifier</div>
     </main>
 
     <script>
       const messageInput = document.getElementById("messageInput");
       const classifyBtn = document.getElementById("classifyBtn");
       const clearBtn = document.getElementById("clearBtn");
+      const exampleChips = document.querySelectorAll(".example-chip");
       const result = document.getElementById("result");
       const error = document.getElementById("error");
       const loading = document.getElementById("loading");
@@ -133,9 +213,22 @@
         const labelClass = data.label === "spam" ? "label-spam" : "label-ham";
         result.style.display = "block";
         result.innerHTML = `
+          <div class="result-title">Prediction Summary</div>
           <div>Prediction: <span class="${labelClass}">${data.label.toUpperCase()}</span></div>
-          <div>Confidence: ${data.confidence}%</div>
-          <div>Spam Probability: ${data.spam_probability}%</div>
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="metric-label">Confidence</div>
+              <div class="metric-value">${data.confidence}%</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Spam Probability</div>
+              <div class="metric-value">${data.spam_probability}%</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Class</div>
+              <div class="metric-value ${labelClass}">${data.label.toUpperCase()}</div>
+            </div>
+          </div>
           <code>${data.cleaned_text || "[empty after cleaning]"}</code>
         `;
       }
@@ -179,7 +272,13 @@
         loading.textContent = "";
         result.style.display = "none";
       });
+
+      exampleChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          messageInput.value = chip.dataset.example || "";
+          messageInput.focus();
+        });
+      });
     </script>
   </body>
 </html>
-
