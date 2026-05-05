@@ -2,12 +2,15 @@ from __future__ import annotations
 
 import re
 import string
+from typing import TYPE_CHECKING
 from typing import Iterable
 
-import pandas as pd
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
 LABEL_MAP = {"ham": 0, "spam": 1}
+
+if TYPE_CHECKING:
+    import pandas as pd
 
 
 def get_stop_words(extra_stop_words: Iterable[str] | None = None) -> set[str]:
@@ -31,7 +34,7 @@ def clean_text(text: str, stop_words: set[str]) -> str:
     return " ".join(tokens)
 
 
-def add_preprocessed_columns(df: pd.DataFrame, stop_words: set[str]) -> pd.DataFrame:
+def add_preprocessed_columns(df: "pd.DataFrame", stop_words: set[str]) -> "pd.DataFrame":
     out = df.copy()
     out["length"] = out["message"].apply(len)
     out["cleaned"] = out["message"].apply(lambda txt: clean_text(txt, stop_words))
