@@ -1,17 +1,85 @@
 # Spam Email Classifier
 
-End-to-end spam detection for SMS/email text using Python and scikit-learn, with:
-- a training pipeline,
-- saved model artifacts,
-- a local Streamlit app, and
-- a Vercel-ready frontend + Python API deployment setup.
+[![Python](https://img.shields.io/badge/Python-3.13-blue)](https://www.python.org/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-1.6-orange)](https://scikit-learn.org/)
+[![Vercel Ready](https://img.shields.io/badge/Deploy-Vercel-black)](https://vercel.com/)
+[![API](https://img.shields.io/badge/API-Flask-lightgrey)](https://flask.palletsprojects.com/)
+[![Frontend](https://img.shields.io/badge/Frontend-Static%20HTML%2FJS-brightgreen)](#)
 
-## Highlights
-- Trains and compares **Naive Bayes**, **Logistic Regression**, and **Linear SVM**
-- Uses **TF-IDF** (`max_features=5000`, `ngram_range=(1,2)`)
-- Persists best model + vectorizer for reuse
-- Includes EDA visual outputs and confusion matrix
-- Provides production-style `/api/predict` endpoint for deployment
+Production-style NLP spam classifier for SMS/email text with:
+- model training + evaluation pipeline,
+- saved inference artifacts (`joblib`),
+- local Streamlit demo app,
+- Vercel-ready static frontend + Python serverless API.
+
+**Tags:** `machine-learning` `nlp` `spam-detection` `text-classification` `scikit-learn` `tf-idf` `flask` `vercel`
+
+## Architecture Wireframe
+```text
+┌────────────────────┐
+│   User (Browser)   │
+└─────────┬──────────┘
+          │ POST /api/predict
+          ▼
+┌────────────────────┐
+│ Static Frontend UI │  (web/index.html)
+└─────────┬──────────┘
+          │
+          ▼
+┌────────────────────────────────────┐
+│ Vercel Python Serverless Function │  (api/predict.py)
+│  - validate request               │
+│  - lazy-load model/vectorizer     │
+│  - run preprocess + inference     │
+└─────────┬──────────────────────────┘
+          │
+          ▼
+┌────────────────────────────────────┐
+│      artifacts/*.joblib           │
+│  - best_model.joblib              │
+│  - tfidf.joblib                   │
+└────────────────────────────────────┘
+```
+
+## Model Performance
+
+### Dataset Summary
+| Metric | Value |
+|---|---:|
+| Total messages | 5,572 |
+| Features | 2 (`label`, `message`) |
+| Labels | ham, spam |
+| Null labels | 0 |
+| Null messages | 0 |
+
+### Model Comparison (Test Split)
+| Model | Accuracy | F1 (Spam) | ROC-AUC |
+|---|---:|---:|---:|
+| Logistic Regression (selected) | 0.9695 | 0.8712 | 0.9866 |
+| Linear SVM | 0.9848 | 0.9404 | 0.9861 |
+| Naive Bayes | 0.9686 | 0.8669 | 0.9825 |
+
+### Best Model Classification Report
+```text
+              precision    recall  f1-score   support
+
+         ham       0.97      1.00      0.98       966
+        spam       1.00      0.77      0.87       149
+
+    accuracy                           0.97      1115
+   macro avg       0.98      0.89      0.93      1115
+weighted avg       0.97      0.97      0.97      1115
+```
+
+## Graphs & Visualizations
+### Label Distribution
+![Spam vs Ham Distribution](images/spam_vs_ham.png)
+
+### Message Length Distribution
+![Length Distribution](images/length_distribution.png)
+
+### Confusion Matrix
+![Confusion Matrix](images/confusion_matrix.png)
 
 ## Tech Stack
 Python, pandas, numpy, scikit-learn, nltk, matplotlib, seaborn, Flask, Streamlit
@@ -43,7 +111,6 @@ streamlit run app.py
 ```
 
 ## Vercel Deployment (Frontend + Backend)
-This repo is configured to deploy as one Vercel project:
 - `/` -> static web UI
 - `/api/predict` -> Python serverless inference API
 
@@ -83,7 +150,7 @@ Vercel runtime dependencies are in `requirements-vercel.txt`.
 }
 ```
 
-## Expected Outputs
+## Outputs
 - `images/spam_vs_ham.png`
 - `images/length_distribution.png`
 - `images/confusion_matrix.png`
@@ -95,4 +162,4 @@ Vercel runtime dependencies are in `requirements-vercel.txt`.
 ## Modeling Notes
 - Labels: `ham=0`, `spam=1`
 - TF-IDF is fit on training data only (leakage-safe)
-- Best model selection order: ROC-AUC -> F1 -> Accuracy -> model name
+- Selection priority: ROC-AUC -> F1 -> Accuracy -> model name
